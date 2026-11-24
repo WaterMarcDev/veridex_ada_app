@@ -172,14 +172,15 @@ class _MainScreenState extends State<MainScreen> {
               border: Border(top: BorderSide(color: AppTheme.border, width: 1)),
             ),
             child: BottomNavigationBar(
-              currentIndex: _currentTabIndex,
+              currentIndex: _currentTabIndex.clamp(0, 5),
               onTap: _onSelectTab,
               type: BottomNavigationBarType.fixed,
               backgroundColor: AppTheme.bgNav,
               selectedItemColor: AppTheme.primary,
               unselectedItemColor: AppTheme.textMuted,
-              selectedFontSize: 11,
-              unselectedFontSize: 10,
+              selectedFontSize: 10,
+              unselectedFontSize: 9,
+              iconSize: 20,
               items: const [
                 BottomNavigationBarItem(
                   icon: Icon(Icons.dashboard_outlined),
@@ -189,7 +190,7 @@ class _MainScreenState extends State<MainScreen> {
                 BottomNavigationBarItem(
                   icon: Icon(Icons.bolt_outlined),
                   activeIcon: Icon(Icons.bolt),
-                  label: 'New Audit',
+                  label: 'Audit',
                 ),
                 BottomNavigationBarItem(
                   icon: Icon(Icons.bar_chart_outlined),
@@ -205,6 +206,11 @@ class _MainScreenState extends State<MainScreen> {
                   icon: Icon(Icons.code_outlined),
                   activeIcon: Icon(Icons.code),
                   label: 'Widget',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.settings_outlined),
+                  activeIcon: Icon(Icons.settings),
+                  label: 'Settings',
                 ),
               ],
             ),

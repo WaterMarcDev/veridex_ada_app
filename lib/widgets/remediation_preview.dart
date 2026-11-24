@@ -38,7 +38,10 @@ class _RemediationPreviewState extends State<RemediationPreview> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Row(
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 4,
                   children: [
                     Text(
                       'LIVE ACCESSIBILITY PREVIEW',
@@ -50,7 +53,6 @@ class _RemediationPreviewState extends State<RemediationPreview> {
                       ),
                     ),
                     if (wp.activeProfile != null) ...[
-                      const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
@@ -164,11 +166,13 @@ class _RemediationPreviewState extends State<RemediationPreview> {
                 children: [
                   const Icon(Icons.image_outlined, size: 16, color: AppTheme.primary),
                   const SizedBox(width: 8),
-                  Text(
-                    'Informational Media (alt="Compliance Score Graph")',
-                    style: TextStyle(
-                      fontSize: 11 * scaleMultiplier,
-                      color: wp.highContrast ? Colors.white : AppTheme.textMuted,
+                  Expanded(
+                    child: Text(
+                      'Informational Media (alt="Compliance Score Graph")',
+                      style: TextStyle(
+                        fontSize: 11 * scaleMultiplier,
+                        color: wp.highContrast ? Colors.white : AppTheme.textMuted,
+                      ),
                     ),
                   ),
                 ],
@@ -218,13 +222,16 @@ class _RemediationPreviewState extends State<RemediationPreview> {
           const SizedBox(height: 18),
 
           // Category Selector Tabs
-          Row(
-            children: [
-              _buildCategoryTab(0, 'Profiles', Icons.account_circle_outlined),
-              _buildCategoryTab(1, 'Reading', Icons.record_voice_over),
-              _buildCategoryTab(2, 'Typography', Icons.text_fields),
-              _buildCategoryTab(3, 'Visual', Icons.palette_outlined),
-            ],
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                _buildCategoryTab(0, 'Profiles', Icons.account_circle_outlined),
+                _buildCategoryTab(1, 'Reading Tools', Icons.record_voice_over),
+                _buildCategoryTab(2, 'Typography', Icons.text_fields),
+                _buildCategoryTab(3, 'Visual & Sensory', Icons.palette_outlined),
+              ],
+            ),
           ),
           const SizedBox(height: 14),
 
@@ -253,34 +260,33 @@ class _RemediationPreviewState extends State<RemediationPreview> {
 
   Widget _buildCategoryTab(int index, String label, IconData icon) {
     final isSelected = _activeTab == index;
-    return Expanded(
-      child: InkWell(
-        onTap: () => setState(() => _activeTab = index),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: isSelected ? AppTheme.primary : Colors.transparent,
-                width: 2.0,
-              ),
+    return InkWell(
+      onTap: () => setState(() => _activeTab = index),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        margin: const EdgeInsets.only(right: 6),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: isSelected ? AppTheme.primary : Colors.transparent,
+              width: 2.0,
             ),
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 14, color: isSelected ? AppTheme.primary : AppTheme.textMuted),
-              const SizedBox(width: 4),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected ? AppTheme.primary : AppTheme.textMuted,
-                ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 14, color: isSelected ? AppTheme.primary : AppTheme.textMuted),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                color: isSelected ? AppTheme.primary : AppTheme.textMuted,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

@@ -223,29 +223,63 @@ useHead({
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    const Text(
-                      'Framework & Platform Embed',
-                      style: TextStyle(
-                        color: AppTheme.textTitle,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    ElevatedButton.icon(
-                      onPressed: _copySnippet,
-                      icon: Icon(_copied ? Icons.check : Icons.copy, size: 15),
-                      label: Text(_copied ? 'Copied!' : 'Copy Snippet'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: _copied ? AppTheme.success : AppTheme.primary,
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                  ],
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final isNarrow = constraints.maxWidth < 360;
+                    if (isNarrow) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Framework & Platform Embed',
+                            style: TextStyle(
+                              color: AppTheme.textTitle,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          ElevatedButton.icon(
+                            onPressed: _copySnippet,
+                            icon: Icon(_copied ? Icons.check : Icons.copy, size: 15),
+                            label: Text(_copied ? 'Copied!' : 'Copy Snippet'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: _copied ? AppTheme.success : AppTheme.primary,
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                              textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                            ),
+                          ),
+                        ],
+                      );
+                    }
+                    return Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        const Expanded(
+                          child: Text(
+                            'Framework & Platform Embed',
+                            style: TextStyle(
+                              color: AppTheme.textTitle,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        ElevatedButton.icon(
+                          onPressed: _copySnippet,
+                          icon: Icon(_copied ? Icons.check : Icons.copy, size: 15),
+                          label: Text(_copied ? 'Copied!' : 'Copy Snippet'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _copied ? AppTheme.success : AppTheme.primary,
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
                 const SizedBox(height: 12),
 
@@ -306,12 +340,14 @@ useHead({
                   children: [
                     Icon(Icons.shield_outlined, color: AppTheme.primary, size: 20),
                     SizedBox(width: 8),
-                    Text(
-                      'Technical Architecture & Host Safety',
-                      style: TextStyle(
-                        color: AppTheme.textTitle,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
+                    Expanded(
+                      child: Text(
+                        'Technical Architecture & Host Safety',
+                        style: TextStyle(
+                          color: AppTheme.textTitle,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ],
@@ -438,12 +474,14 @@ useHead({
         children: [
           Icon(icon, size: 16, color: AppTheme.accent),
           const SizedBox(width: 8),
-          Text(
-            title,
-            style: const TextStyle(
-              color: AppTheme.textTitle,
-              fontSize: 13.5,
-              fontWeight: FontWeight.w700,
+          Expanded(
+            child: Text(
+              title,
+              style: const TextStyle(
+                color: AppTheme.textTitle,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],

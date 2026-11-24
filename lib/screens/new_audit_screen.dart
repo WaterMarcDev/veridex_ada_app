@@ -211,14 +211,17 @@ class _NewAuditScreenState extends State<NewAuditScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'Compliance Standard',
-                      style: TextStyle(
-                        color: AppTheme.textWhite,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
+                    const Expanded(
+                      child: Text(
+                        'Compliance Standard',
+                        style: TextStyle(
+                          color: AppTheme.textWhite,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
+                    const SizedBox(width: 8),
                     Text(
                       _standard == 'all'
                           ? 'Full Diagnostic'
