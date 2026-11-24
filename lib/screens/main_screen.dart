@@ -70,7 +70,8 @@ class _MainScreenState extends State<MainScreen> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isDesktop = constraints.maxWidth >= 850;
+        // Desktop / Tablet layout requires both wide width AND sufficient vertical height
+        final isDesktop = constraints.maxWidth >= 850 && constraints.maxHeight >= 500;
 
         if (isDesktop) {
           // Desktop / Tablet Layout with Navigation Rail
@@ -86,54 +87,63 @@ class _MainScreenState extends State<MainScreen> {
             ),
             body: Row(
               children: [
-                NavigationRail(
-                  backgroundColor: AppTheme.bgNav,
-                  selectedIndex: _currentTabIndex,
-                  onDestinationSelected: _onSelectTab,
-                  labelType: NavigationRailLabelType.all,
-                  selectedLabelTextStyle: const TextStyle(
-                    color: AppTheme.primary,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 12,
+                SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                    child: IntrinsicHeight(
+                      child: NavigationRail(
+                        backgroundColor: AppTheme.bgNav,
+                        selectedIndex: _currentTabIndex,
+                        onDestinationSelected: _onSelectTab,
+                        labelType: constraints.maxHeight < 600
+                            ? NavigationRailLabelType.selected
+                            : NavigationRailLabelType.all,
+                        selectedLabelTextStyle: const TextStyle(
+                          color: AppTheme.primary,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12,
+                        ),
+                        unselectedLabelTextStyle: const TextStyle(
+                          color: AppTheme.textMuted,
+                          fontSize: 11,
+                        ),
+                        selectedIconTheme: const IconThemeData(color: AppTheme.primary),
+                        unselectedIconTheme: const IconThemeData(color: AppTheme.textMuted),
+                        destinations: const [
+                          NavigationRailDestination(
+                            icon: Icon(Icons.dashboard_outlined),
+                            selectedIcon: Icon(Icons.dashboard),
+                            label: Text('Overview'),
+                          ),
+                          NavigationRailDestination(
+                            icon: Icon(Icons.bolt_outlined),
+                            selectedIcon: Icon(Icons.bolt),
+                            label: Text('New Audit'),
+                          ),
+                          NavigationRailDestination(
+                            icon: Icon(Icons.bar_chart_outlined),
+                            selectedIcon: Icon(Icons.bar_chart),
+                            label: Text('Results'),
+                          ),
+                          NavigationRailDestination(
+                            icon: Icon(Icons.history_outlined),
+                            selectedIcon: Icon(Icons.history),
+                            label: Text('History'),
+                          ),
+                          NavigationRailDestination(
+                            icon: Icon(Icons.code_outlined),
+                            selectedIcon: Icon(Icons.code),
+                            label: Text('Widget'),
+                          ),
+                          NavigationRailDestination(
+                            icon: Icon(Icons.settings_outlined),
+                            selectedIcon: Icon(Icons.settings),
+                            label: Text('Settings'),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                  unselectedLabelTextStyle: const TextStyle(
-                    color: AppTheme.textMuted,
-                    fontSize: 11,
-                  ),
-                  selectedIconTheme: const IconThemeData(color: AppTheme.primary),
-                  unselectedIconTheme: const IconThemeData(color: AppTheme.textMuted),
-                  destinations: const [
-                    NavigationRailDestination(
-                      icon: Icon(Icons.dashboard_outlined),
-                      selectedIcon: Icon(Icons.dashboard),
-                      label: Text('Overview'),
-                    ),
-                    NavigationRailDestination(
-                      icon: Icon(Icons.bolt_outlined),
-                      selectedIcon: Icon(Icons.bolt),
-                      label: Text('New Audit'),
-                    ),
-                    NavigationRailDestination(
-                      icon: Icon(Icons.bar_chart_outlined),
-                      selectedIcon: Icon(Icons.bar_chart),
-                      label: Text('Results'),
-                    ),
-                    NavigationRailDestination(
-                      icon: Icon(Icons.history_outlined),
-                      selectedIcon: Icon(Icons.history),
-                      label: Text('History'),
-                    ),
-                    NavigationRailDestination(
-                      icon: Icon(Icons.code_outlined),
-                      selectedIcon: Icon(Icons.code),
-                      label: Text('Widget'),
-                    ),
-                    NavigationRailDestination(
-                      icon: Icon(Icons.settings_outlined),
-                      selectedIcon: Icon(Icons.settings),
-                      label: Text('Settings'),
-                    ),
-                  ],
                 ),
                 const VerticalDivider(width: 1, thickness: 1, color: AppTheme.border),
                 Expanded(
@@ -171,48 +181,51 @@ class _MainScreenState extends State<MainScreen> {
             decoration: const BoxDecoration(
               border: Border(top: BorderSide(color: AppTheme.border, width: 1)),
             ),
-            child: BottomNavigationBar(
-              currentIndex: _currentTabIndex.clamp(0, 5),
-              onTap: _onSelectTab,
-              type: BottomNavigationBarType.fixed,
-              backgroundColor: AppTheme.bgNav,
-              selectedItemColor: AppTheme.primary,
-              unselectedItemColor: AppTheme.textMuted,
-              selectedFontSize: 10,
-              unselectedFontSize: 9,
-              iconSize: 20,
-              items: const [
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.dashboard_outlined),
-                  activeIcon: Icon(Icons.dashboard),
-                  label: 'Overview',
-                ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.bolt_outlined),
-                  activeIcon: Icon(Icons.bolt),
-                  label: 'Audit',
-                ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.bar_chart_outlined),
-                  activeIcon: Icon(Icons.bar_chart),
-                  label: 'Results',
-                ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.history_outlined),
-                  activeIcon: Icon(Icons.history),
-                  label: 'History',
-                ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.code_outlined),
-                  activeIcon: Icon(Icons.code),
-                  label: 'Widget',
-                ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.settings_outlined),
-                  activeIcon: Icon(Icons.settings),
-                  label: 'Settings',
-                ),
-              ],
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.15,
+              child: BottomNavigationBar(
+                currentIndex: _currentTabIndex.clamp(0, 5),
+                onTap: _onSelectTab,
+                type: BottomNavigationBarType.fixed,
+                backgroundColor: AppTheme.bgNav,
+                selectedItemColor: AppTheme.primary,
+                unselectedItemColor: AppTheme.textMuted,
+                selectedFontSize: 10,
+                unselectedFontSize: 9,
+                iconSize: 20,
+                items: const [
+                  BottomNavigationBarItem(
+                    icon: Icon(Icons.dashboard_outlined),
+                    activeIcon: Icon(Icons.dashboard),
+                    label: 'Overview',
+                  ),
+                  BottomNavigationBarItem(
+                    icon: Icon(Icons.bolt_outlined),
+                    activeIcon: Icon(Icons.bolt),
+                    label: 'Audit',
+                  ),
+                  BottomNavigationBarItem(
+                    icon: Icon(Icons.bar_chart_outlined),
+                    activeIcon: Icon(Icons.bar_chart),
+                    label: 'Results',
+                  ),
+                  BottomNavigationBarItem(
+                    icon: Icon(Icons.history_outlined),
+                    activeIcon: Icon(Icons.history),
+                    label: 'History',
+                  ),
+                  BottomNavigationBarItem(
+                    icon: Icon(Icons.code_outlined),
+                    activeIcon: Icon(Icons.code),
+                    label: 'Widget',
+                  ),
+                  BottomNavigationBarItem(
+                    icon: Icon(Icons.settings_outlined),
+                    activeIcon: Icon(Icons.settings),
+                    label: 'Settings',
+                  ),
+                ],
+              ),
             ),
           ),
         );

@@ -99,9 +99,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: AppTheme.bgCard,
         title: const Text('Delete Scan Record?', style: TextStyle(color: AppTheme.textTitle)),
-        content: Text(
-          'Are you sure you want to permanently delete the audit record for $url?',
-          style: const TextStyle(color: AppTheme.textBody),
+        content: SingleChildScrollView(
+          child: Text(
+            'Are you sure you want to permanently delete the audit record for $url?',
+            style: const TextStyle(color: AppTheme.textBody),
+          ),
         ),
         actions: [
           TextButton(
@@ -134,9 +136,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: AppTheme.bgCard,
         title: const Text('Delete All Audit Records?', style: TextStyle(color: AppTheme.textTitle)),
-        content: const Text(
-          'This action will permanently delete all stored accessibility scan records from the server repository.',
-          style: TextStyle(color: AppTheme.textBody),
+        content: const SingleChildScrollView(
+          child: Text(
+            'This action will permanently delete all stored accessibility scan records from the server repository.',
+            style: TextStyle(color: AppTheme.textBody),
+          ),
         ),
         actions: [
           TextButton(

@@ -112,20 +112,23 @@ class _ScanResultsScreenState extends State<ScanResultsScreen> {
 
     if (isLoading && scan == null) {
       return const Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CircularProgressIndicator(color: AppTheme.primary),
-            SizedBox(height: 16),
-            Text('Loading scan results...', style: TextStyle(color: AppTheme.textBody)),
-          ],
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircularProgressIndicator(color: AppTheme.primary),
+              SizedBox(height: 16),
+              Text('Loading scan results...', style: TextStyle(color: AppTheme.textBody)),
+            ],
+          ),
         ),
       );
     }
 
     if (scan == null) {
       return Center(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -232,9 +235,12 @@ class _ScanResultsScreenState extends State<ScanResultsScreen> {
                             child: ElevatedButton.icon(
                               onPressed: () => _downloadPdf(scan.id),
                               icon: const Icon(Icons.picture_as_pdf, size: 16),
-                              label: const Text('Download PDF'),
+                              label: const FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text('Download PDF'),
+                              ),
                               style: ElevatedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
                                 textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
                               ),
                             ),
@@ -244,9 +250,12 @@ class _ScanResultsScreenState extends State<ScanResultsScreen> {
                             child: OutlinedButton.icon(
                               onPressed: () => _downloadCsv(scan.id),
                               icon: const Icon(Icons.table_chart, size: 16),
-                              label: const Text('Download CSV'),
+                              label: const FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text('Download CSV'),
+                              ),
                               style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
                                 textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
                               ),
                             ),
@@ -882,7 +891,7 @@ class _ScanResultsScreenState extends State<ScanResultsScreen> {
     required Color color,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
       decoration: BoxDecoration(
         color: AppTheme.bgCard,
         borderRadius: BorderRadius.circular(10),
@@ -902,14 +911,16 @@ class _ScanResultsScreenState extends State<ScanResultsScreen> {
             ),
           ),
           const SizedBox(height: 2),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: AppTheme.textMuted,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              maxLines: 1,
+              style: const TextStyle(
+                color: AppTheme.textMuted,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
