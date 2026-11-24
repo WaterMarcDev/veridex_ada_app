@@ -35,7 +35,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final provider = context.read<ScanProvider>();
     final pdfUrl = provider.getPdfDownloadUrl(scanId);
     final uri = Uri.tryParse(pdfUrl);
-    if (uri != null && await canLaunchUrl(uri)) {
+    if (uri != null) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -44,12 +44,17 @@ class _HistoryScreenState extends State<HistoryScreen> {
           ),
         );
       }
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } else {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not open PDF URL: $pdfUrl')),
-        );
+      try {
+        final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+        if (!launched) {
+          await launchUrl(uri, mode: LaunchMode.platformDefault);
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Could not open PDF URL: $pdfUrl')),
+          );
+        }
       }
     }
   }
@@ -58,7 +63,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final provider = context.read<ScanProvider>();
     final csvUrl = provider.getCsvDownloadUrl(scanId);
     final uri = Uri.tryParse(csvUrl);
-    if (uri != null && await canLaunchUrl(uri)) {
+    if (uri != null) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -67,12 +72,17 @@ class _HistoryScreenState extends State<HistoryScreen> {
           ),
         );
       }
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } else {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not open CSV URL: $csvUrl')),
-        );
+      try {
+        final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+        if (!launched) {
+          await launchUrl(uri, mode: LaunchMode.platformDefault);
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Could not open CSV URL: $csvUrl')),
+          );
+        }
       }
     }
   }
