@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../models/scan_models.dart';
 import '../providers/scan_provider.dart';
+import '../services/report_download_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/status_badge.dart';
 
@@ -34,56 +35,140 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Future<void> _downloadPdf(String scanId) async {
     final provider = context.read<ScanProvider>();
     final pdfUrl = provider.getPdfDownloadUrl(scanId);
-    final uri = Uri.tryParse(pdfUrl);
-    if (uri != null) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Generating and downloading PDF report...'),
-            duration: Duration(seconds: 3),
+
+    if (mounted) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Row(
+            children: [
+              SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+              ),
+              SizedBox(width: 12),
+              Expanded(child: Text('Generating & downloading PDF report...')),
+            ],
           ),
-        );
+          duration: Duration(seconds: 40),
+        ),
+      );
+    }
+
+    final result = await ReportDownloadService.downloadAndOpenReport(
+      url: pdfUrl,
+      scanId: scanId,
+      extension: 'pdf',
+    );
+
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+
+    if (result.success && result.filePath != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('PDF downloaded: ${result.fileName}'),
+          action: SnackBarAction(
+            label: 'Share / Save',
+            textColor: AppTheme.accentOrange,
+            onPressed: () {
+              ReportDownloadService.shareFile(
+                result.filePath!,
+                mimeType: 'application/pdf',
+                subject: 'VeriDex ADA PDF Audit Report',
+              );
+            },
+          ),
+          duration: const Duration(seconds: 6),
+        ),
+      );
+    } else {
+      // Fallback: Attempt external browser launch
+      final uri = Uri.tryParse(pdfUrl);
+      if (uri != null) {
+        try {
+          final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+          if (launched) return;
+        } catch (_) {}
       }
-      try {
-        final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
-        if (!launched) {
-          await launchUrl(uri, mode: LaunchMode.platformDefault);
-        }
-      } catch (e) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Could not open PDF URL: $pdfUrl')),
-          );
-        }
-      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Could not download PDF: ${result.error ?? "Failed to fetch"}'),
+          backgroundColor: AppTheme.error,
+        ),
+      );
     }
   }
 
   Future<void> _downloadCsv(String scanId) async {
     final provider = context.read<ScanProvider>();
     final csvUrl = provider.getCsvDownloadUrl(scanId);
-    final uri = Uri.tryParse(csvUrl);
-    if (uri != null) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Downloading CSV backlog report...'),
-            duration: Duration(seconds: 3),
+
+    if (mounted) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Row(
+            children: [
+              SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+              ),
+              SizedBox(width: 12),
+              Expanded(child: Text('Downloading CSV backlog report...')),
+            ],
           ),
-        );
+          duration: Duration(seconds: 30),
+        ),
+      );
+    }
+
+    final result = await ReportDownloadService.downloadAndOpenReport(
+      url: csvUrl,
+      scanId: scanId,
+      extension: 'csv',
+    );
+
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+
+    if (result.success && result.filePath != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('CSV downloaded: ${result.fileName}'),
+          action: SnackBarAction(
+            label: 'Share / Save',
+            textColor: AppTheme.accentOrange,
+            onPressed: () {
+              ReportDownloadService.shareFile(
+                result.filePath!,
+                mimeType: 'text/csv',
+                subject: 'VeriDex ADA CSV Audit Report',
+              );
+            },
+          ),
+          duration: const Duration(seconds: 6),
+        ),
+      );
+    } else {
+      // Fallback: Attempt external browser launch
+      final uri = Uri.tryParse(csvUrl);
+      if (uri != null) {
+        try {
+          final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+          if (launched) return;
+        } catch (_) {}
       }
-      try {
-        final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
-        if (!launched) {
-          await launchUrl(uri, mode: LaunchMode.platformDefault);
-        }
-      } catch (e) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Could not open CSV URL: $csvUrl')),
-          );
-        }
-      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Could not download CSV: ${result.error ?? "Failed to fetch"}'),
+          backgroundColor: AppTheme.error,
+        ),
+      );
     }
   }
 
