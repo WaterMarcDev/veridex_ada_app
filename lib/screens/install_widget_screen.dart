@@ -32,9 +32,11 @@ class _InstallWidgetScreenState extends State<InstallWidgetScreen> {
   }
 
   String get _snippet {
-    final base = _baseUrlController.text.trim();
+    final rawBase = _baseUrlController.text.trim();
+    final base = rawBase.replaceAll(RegExp(r'/+$'), '');
     if (_framework == 'react') {
-      return '''// Next.js (App Router or Pages Router) / React
+      return '''// Next.js (App Router: app/layout.tsx | Pages Router: pages/_app.tsx)
+// Place inside the <body> tag before the closing </body> tag
 import Script from 'next/script';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -53,7 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   );
 }''';
     } else if (_framework == 'vue') {
-      return '''<!-- Vue 3 / Nuxt 3 (app.vue) -->
+      return '''<!-- Nuxt 3 (app.vue) or Vue 3 index.html (before </body>) -->
 <script setup lang="ts">
 useHead({
   script: [
@@ -69,6 +71,7 @@ useHead({
     }
 
     return '''<!-- VeriDex ADA Accessibility Widget -->
+<!-- Paste immediately before the closing </body> tag on all pages -->
 <script
   src="$base/widget/veridex-ada.js"
   data-api-base="$base"
@@ -319,6 +322,59 @@ useHead({
               ],
             ),
           ),
+          const SizedBox(height: 24),
+
+          // Where to Place the Code Guide Card
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: AppTheme.bgCard,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppTheme.border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Row(
+                  children: [
+                    Icon(Icons.place_outlined, color: AppTheme.accentOrange, size: 20),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Where to Place the Code',
+                        style: TextStyle(
+                          color: AppTheme.textTitle,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                _buildPlacementStep(
+                  '1. Standard HTML / Static Sites',
+                  'Paste immediately before the closing </body> tag. The "defer" attribute guarantees non-blocking execution, ensuring zero impact on Largest Contentful Paint (LCP) and page load speed.',
+                ),
+                _buildPlacementStep(
+                  '2. WordPress & CMS Platforms',
+                  'Paste into your theme\'s footer.php right before </body>, or use any Header & Footer Scripts plugin (e.g., WPCode) inside the "Scripts in Footer" field.',
+                ),
+                _buildPlacementStep(
+                  '3. Shopify & Webflow',
+                  'In Shopify: Add to theme.liquid before </body>. In Webflow: Go to Project Settings -> Custom Code -> Footer Code (before </body>).',
+                ),
+                _buildPlacementStep(
+                  '4. Next.js / React (Root Layout)',
+                  'Add inside app/layout.tsx (App Router) or pages/_app.tsx. Use Next.js <Script strategy="afterInteractive" /> so it mounts smoothly after hydration.',
+                ),
+                _buildPlacementStep(
+                  '5. Google Tag Manager (GTM)',
+                  'Create a new "Custom HTML" tag with the snippet. Set the firing trigger to "DOM Ready" or "All Pages - Window Loaded".',
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: 28),
 
           // Interactive In-App Remediation Sandbox
@@ -463,6 +519,43 @@ useHead({
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildPlacementStep(String title, String desc) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.check_circle_outline, color: AppTheme.success, size: 16),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: AppTheme.textWhite,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  desc,
+                  style: const TextStyle(
+                    color: AppTheme.textBody,
+                    fontSize: 12,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
