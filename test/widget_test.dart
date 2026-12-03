@@ -134,5 +134,31 @@ void main() {
       expect(AppTheme.getScoreColor(55), AppTheme.scoreFair);
       expect(AppTheme.getScoreColor(30), AppTheme.scorePoor);
     });
+
+    test('ScanResponse deserializes live scan progress cleanly', () {
+      final scan = ScanResponse.fromJson({
+        'id': 'scan-prog-1',
+        'status': 'scanning',
+        'url': 'https://example.com',
+        'createdAt': '2026-12-03T10:00:00Z',
+        'progress': {
+          'stage': 'auditing',
+          'message': 'Auditing page 3 of 12...',
+          'percent': 42,
+          'pagesCompleted': 2,
+          'pagesDiscovered': 12,
+          'maxPages': 50,
+          'currentUrl': 'https://example.com/about',
+        },
+      });
+
+      expect(scan.isScanning, true);
+      expect(scan.progress, isNotNull);
+      expect(scan.progress!.stage, 'auditing');
+      expect(scan.progress!.percent, 42);
+      expect(scan.progress!.pagesCompleted, 2);
+      expect(scan.progress!.pagesDiscovered, 12);
+      expect(scan.progress!.currentUrl, 'https://example.com/about');
+    });
   });
 }

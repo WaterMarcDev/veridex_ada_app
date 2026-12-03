@@ -120,10 +120,14 @@ class ScanProvider with ChangeNotifier {
     }
   }
 
+  bool _isPollInFlight = false;
+
   void startPolling(String scanId) {
     stopPolling();
 
-    _pollingTimer = Timer.periodic(const Duration(milliseconds: 2000), (timer) async {
+    _pollingTimer = Timer.periodic(const Duration(milliseconds: 1000), (timer) async {
+      if (_isPollInFlight) return;
+      _isPollInFlight = true;
       try {
         final updated = await _apiService.getScan(scanId);
         _activeScan = updated;
@@ -144,6 +148,8 @@ class ScanProvider with ChangeNotifier {
         if (kDebugMode) {
           print('Polling error: $e');
         }
+      } finally {
+        _isPollInFlight = false;
       }
     });
   }

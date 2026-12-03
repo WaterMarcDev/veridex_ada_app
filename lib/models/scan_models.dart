@@ -16,6 +16,38 @@ class ScanRequest {
       };
 }
 
+class ScanProgressModel {
+  final String stage;
+  final String message;
+  final int percent;
+  final int pagesCompleted;
+  final int pagesDiscovered;
+  final int maxPages;
+  final String? currentUrl;
+
+  ScanProgressModel({
+    required this.stage,
+    required this.message,
+    required this.percent,
+    required this.pagesCompleted,
+    required this.pagesDiscovered,
+    required this.maxPages,
+    this.currentUrl,
+  });
+
+  factory ScanProgressModel.fromJson(Map<String, dynamic> json) {
+    return ScanProgressModel(
+      stage: json['stage'] as String? ?? 'scanning',
+      message: json['message'] as String? ?? 'Auditing...',
+      percent: (json['percent'] as num?)?.toInt() ?? 0,
+      pagesCompleted: (json['pagesCompleted'] as num?)?.toInt() ?? 0,
+      pagesDiscovered: (json['pagesDiscovered'] as num?)?.toInt() ?? 0,
+      maxPages: (json['maxPages'] as num?)?.toInt() ?? 1,
+      currentUrl: json['currentUrl'] as String?,
+    );
+  }
+}
+
 class ScanResponse {
   final String id;
   final String status;
@@ -25,6 +57,7 @@ class ScanResponse {
   final DateTime? completedAt;
   final ScanResult? result;
   final String? error;
+  final ScanProgressModel? progress;
 
   ScanResponse({
     required this.id,
@@ -35,6 +68,7 @@ class ScanResponse {
     this.completedAt,
     this.result,
     this.error,
+    this.progress,
   });
 
   bool get isCompleted => status == 'completed';
@@ -58,6 +92,9 @@ class ScanResponse {
           ? ScanResult.fromJson(json['result'] as Map<String, dynamic>)
           : null,
       error: json['error'] as String?,
+      progress: json['progress'] is Map<String, dynamic>
+          ? ScanProgressModel.fromJson(json['progress'] as Map<String, dynamic>)
+          : null,
     );
   }
 }

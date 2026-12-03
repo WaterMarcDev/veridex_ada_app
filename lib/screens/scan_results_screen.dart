@@ -325,46 +325,117 @@ class _ScanResultsScreenState extends State<ScanResultsScreen> {
 
           // In-Progress Live Polling Banner
           if (scan.isPending || scan.isScanning) ...[
-            Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: AppTheme.bgCard,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppTheme.warning.withValues(alpha: 0.4)),
-              ),
-              child: Row(
-                children: [
-                  const SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.5,
-                      valueColor: AlwaysStoppedAnimation<Color>(AppTheme.warning),
-                    ),
+            Builder(
+              builder: (context) {
+                final progress = scan.progress;
+                final percent = (progress?.percent ?? (scan.isPending ? 5 : 15)).clamp(2, 99);
+                final message = progress?.message ??
+                    (scan.isPending
+                        ? 'Audit queued in scanning engine...'
+                        : 'Evaluating WCAG heuristics with Chromium & axe-core...');
+                final stageTitle = (progress?.stage ?? (scan.isPending ? 'queued' : 'scanning')).toUpperCase();
+
+                return Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: AppTheme.bgCard,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppTheme.accent.withValues(alpha: 0.35)),
                   ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          scan.isPending ? 'Audit Queued in Scanning Engine...' : 'Crawling and Auditing Target...',
-                          style: const TextStyle(
-                            color: AppTheme.textTitle,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.2,
+                              valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primary),
+                            ),
                           ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  stageTitle,
+                                  style: const TextStyle(
+                                    color: AppTheme.accent,
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 1.1,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  message,
+                                  style: const TextStyle(
+                                    color: AppTheme.textWhite,
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            '$percent%',
+                            style: AppTheme.mono(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: AppTheme.textWhite,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: LinearProgressIndicator(
+                          value: percent / 100.0,
+                          minHeight: 7,
+                          backgroundColor: AppTheme.bgInput,
+                          valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.primary),
                         ),
-                        const SizedBox(height: 4),
-                        const Text(
-                          'Evaluating WCAG 2.1 Level A/AA heuristics with Chromium Playwright & axe-core. Results update automatically.',
-                          style: TextStyle(color: AppTheme.textBody, fontSize: 12),
+                      ),
+                      if (progress != null && (progress.maxPages > 1 || progress.currentUrl != null)) ...[
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 10,
+                          runSpacing: 6,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            if (progress.maxPages > 1)
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                                decoration: BoxDecoration(
+                                  color: AppTheme.accent.withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(color: AppTheme.accent.withValues(alpha: 0.3)),
+                                ),
+                                child: Text(
+                                  'Pages: ${progress.pagesCompleted}/${progress.pagesDiscovered > 0 ? progress.pagesDiscovered : 1} (max ${progress.maxPages})',
+                                  style: AppTheme.mono(fontSize: 11, color: AppTheme.accent),
+                                ),
+                              ),
+                            if (progress.currentUrl != null)
+                              Text(
+                                progress.currentUrl!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTheme.mono(fontSize: 11, color: AppTheme.textMuted),
+                              ),
+                          ],
                         ),
                       ],
-                    ),
+                    ],
                   ),
-                ],
-              ),
+                );
+              },
             ),
             const SizedBox(height: 20),
           ],
