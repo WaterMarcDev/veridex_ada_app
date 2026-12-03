@@ -1,42 +1,75 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 /// VeriDex Solutions ADA Brand Theme
-/// Matches the exact color palette, typography, and styling of the web client.
+/// Refined "Old Money" Clean Minimalistic Obsidian + Warm Alabaster Aesthetics.
 class AppTheme {
-  // Brand Palette
-  static const Color primary = Color(0xFFFF5500);
-  static const Color primaryHover = Color(0xFFE64A00);
-  static const Color primaryGlow = Color(0x59FF5500);
-  static const Color accent = Color(0xFFFFA114);
-  static const Color accentOrange = Color(0xFFFF6A00);
+  // Brand Palette (Refined Minimalistic Copper & Antique Gold)
+  static const Color primary = Color(0xFFD95D24);
+  static const Color primaryHover = Color(0xFFC44E18);
+  static const Color primaryGlow = Color(0x24D95D24);
+  static const Color accent = Color(0xFFD4A359);
+  static const Color accentOrange = Color(0xFFE06D3B);
 
-  // Surfaces & Backgrounds
-  static const Color bgDark = Color(0xFF080D19);
-  static const Color bgNav = Color(0xFF0A0F1D);
-  static const Color bgCard = Color(0xFF0F172A);
-  static const Color bgCardHover = Color(0xFF131E36);
-  static const Color bgInput = Color(0xFF090E1A);
-  static const Color border = Color(0xFF1E293B);
-  static const Color borderSubtle = Color(0x14FFFFFF);
-  static const Color borderFocus = Color(0xFFFF6A00);
+  // Obsidian Minimalist Surfaces
+  static const Color bgDark = Color(0xFF0A0E17);
+  static const Color bgNav = Color(0xFF0A0E17);
+  static const Color bgCard = Color(0xFF101624);
+  static const Color bgCardHover = Color(0xFF151D2E);
+  static const Color bgInput = Color(0xFF080B13);
+  static const Color border = Color(0x1AF4F0E8);
+  static const Color borderSubtle = Color(0x0FF4F0E8);
+  static const Color borderFocus = Color(0xFFD4A359);
 
-  // Typography Colors
-  static const Color textWhite = Color(0xFFFFFFFF);
-  static const Color textTitle = Color(0xFFF8FAFC);
-  static const Color textBody = Color(0xFF94A3B8);
-  static const Color textMuted = Color(0xFF64748B);
+  // Warm Alabaster Typography Colors
+  static const Color textWhite = Color(0xFFF8F5EF);
+  static const Color textTitle = Color(0xFFF4F0E8);
+  static const Color textBody = Color(0xFFB8B3A8);
+  static const Color textMuted = Color(0xFF7E7A71);
 
   // Status Colors
-  static const Color success = Color(0xFF10B981);
-  static const Color warning = Color(0xFFF59E0B);
-  static const Color error = Color(0xFFEF4444);
-  static const Color info = Color(0xFF3B82F6);
+  static const Color success = Color(0xFF2EA87E);
+  static const Color warning = Color(0xFFD4A359);
+  static const Color error = Color(0xFFE05A5A);
+  static const Color info = Color(0xFF64748B);
 
   // Score Tiers
-  static const Color scoreExcellent = Color(0xFF10B981);
-  static const Color scoreGood = Color(0xFFF59E0B);
-  static const Color scoreFair = Color(0xFFFF6A00);
-  static const Color scorePoor = Color(0xFFEF4444);
+  static const Color scoreExcellent = Color(0xFF2EA87E);
+  static const Color scoreGood = Color(0xFFD4A359);
+  static const Color scoreFair = Color(0xFFE06D3B);
+  static const Color scorePoor = Color(0xFFE05A5A);
+
+  /// Editorial serif font ("Cormorant Garamond") for headings and hero titles.
+  static TextStyle displaySerif({
+    double fontSize = 26,
+    FontWeight fontWeight = FontWeight.w600,
+    Color color = textTitle,
+    double letterSpacing = -0.3,
+    double? height,
+  }) {
+    return GoogleFonts.cormorantGaramond(
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      color: color,
+      letterSpacing: letterSpacing,
+      height: height,
+    );
+  }
+
+  /// Architectural tabular monospace font ("IBM Plex Mono") for scores & code.
+  static TextStyle mono({
+    double fontSize = 13,
+    FontWeight fontWeight = FontWeight.w500,
+    Color color = textWhite,
+    double? height,
+  }) {
+    return GoogleFonts.ibmPlexMono(
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      color: color,
+      height: height,
+    );
+  }
 
   static Color getScoreColor(int score) {
     if (score >= 90) return scoreExcellent;
@@ -53,11 +86,24 @@ class AppTheme {
   }
 
   static ThemeData get darkTheme {
+    final baseTextTheme = GoogleFonts.plusJakartaSansTextTheme(
+      ThemeData.dark().textTheme,
+    ).apply(
+      bodyColor: textBody,
+      displayColor: textTitle,
+    );
+
     return ThemeData(
       brightness: Brightness.dark,
       useMaterial3: true,
       scaffoldBackgroundColor: bgDark,
       primaryColor: primary,
+      textTheme: baseTextTheme.copyWith(
+        displayLarge: displaySerif(fontSize: 34),
+        displayMedium: displaySerif(fontSize: 28),
+        headlineLarge: displaySerif(fontSize: 26),
+        headlineMedium: displaySerif(fontSize: 22),
+      ),
       colorScheme: const ColorScheme.dark(
         primary: primary,
         secondary: accent,
@@ -68,16 +114,15 @@ class AppTheme {
         onSurface: textBody,
         onError: Colors.white,
       ),
-      fontFamily: 'Inter',
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: bgNav,
         foregroundColor: textWhite,
         elevation: 0,
         centerTitle: false,
-        titleTextStyle: TextStyle(
+        titleTextStyle: GoogleFonts.plusJakartaSans(
           color: textWhite,
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
+          fontSize: 17,
+          fontWeight: FontWeight.w600,
           letterSpacing: -0.02,
         ),
       ),
@@ -85,7 +130,7 @@ class AppTheme {
         color: bgCard,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(10),
           side: const BorderSide(color: border, width: 1),
         ),
         margin: EdgeInsets.zero,
@@ -121,9 +166,9 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(8),
           ),
-          textStyle: const TextStyle(
+          textStyle: GoogleFonts.plusJakartaSans(
             fontSize: 14,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
             letterSpacing: 0.02,
           ),
         ),
@@ -136,7 +181,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(8),
           ),
-          textStyle: const TextStyle(
+          textStyle: GoogleFonts.plusJakartaSans(
             fontSize: 13,
             fontWeight: FontWeight.w600,
           ),

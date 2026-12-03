@@ -18,6 +18,8 @@ class ScanProvider with ChangeNotifier {
 
   ScanProvider(this._apiService);
 
+  ApiService get apiService => _apiService;
+
   List<ScanResponse> get scans => _scans;
   ScanResponse? get activeScan => _activeScan;
   bool get isLoading => _isLoading;
@@ -187,6 +189,14 @@ class ScanProvider with ChangeNotifier {
 
   String getCsvDownloadUrl(String id) {
     return _apiService.getScanCsvUrl(id);
+  }
+
+  void clearSessionData() {
+    stopPolling();
+    _scans = [];
+    _activeScan = null;
+    _errorMessage = null;
+    notifyListeners();
   }
 
   @override

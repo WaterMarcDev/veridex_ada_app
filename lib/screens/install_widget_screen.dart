@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+import '../models/auth_models.dart';
+import '../providers/auth_provider.dart';
+import '../providers/scan_provider.dart';
 import '../services/settings_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/remediation_preview.dart';
@@ -18,11 +22,28 @@ class _InstallWidgetScreenState extends State<InstallWidgetScreen> {
   String _position = 'bottom-right';
   String _framework = 'html'; // 'html', 'react', 'vue'
   bool _copied = false;
+  UserWidgetSummaryModel? _widgetSummary;
+  bool _loadingSites = false;
 
   @override
   void initState() {
     super.initState();
     _baseUrlController = TextEditingController(text: widget.settingsService.backendUrl);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadMySites());
+  }
+
+  Future<void> _loadMySites() async {
+    final auth = context.read<AuthProvider>();
+    if (!auth.isAuthenticated) return;
+    setState(() => _loadingSites = true);
+    try {
+      final summary = await context.read<ScanProvider>().apiService.getMyWidgetSites();
+      if (mounted) setState(() => _widgetSummary = summary);
+    } catch (_) {
+      // ignore silently on initial fetch
+    } finally {
+      if (mounted) setState(() => _loadingSites = false);
+    }
   }
 
   @override
@@ -31,9 +52,13 @@ class _InstallWidgetScreenState extends State<InstallWidgetScreen> {
     super.dispose();
   }
 
-  String get _snippet {
+  String _buildSnippet(String siteKey) {
     final rawBase = _baseUrlController.text.trim();
     final base = rawBase.replaceAll(RegExp(r'/+$'), '');
+    final keyLineReact = siteKey.isNotEmpty ? '\n          data-site-key="$siteKey"' : '';
+    final keyLineVue = siteKey.isNotEmpty ? "\n      'data-site-key': '$siteKey'," : '';
+    final keyLineHtml = siteKey.isNotEmpty ? '\n  data-site-key="$siteKey"' : '';
+
     if (_framework == 'react') {
       return '''// Next.js (App Router: app/layout.tsx | Pages Router: pages/_app.tsx)
 // Place inside the <body> tag before the closing </body> tag
@@ -47,7 +72,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Script
           src="$base/widget/veridex-ada.js"
           strategy="afterInteractive"
-          data-api-base="$base"
+          data-api-base="$base"$keyLineReact
           data-position="$_position"
         />
       </body>
@@ -62,7 +87,7 @@ useHead({
     {
       src: '$base/widget/veridex-ada.js',
       defer: true,
-      'data-api-base': '$base',
+      'data-api-base': '$base',$keyLineVue
       'data-position': '$_position'
     }
   ]
@@ -74,15 +99,15 @@ useHead({
 <!-- Paste immediately before the closing </body> tag on all pages -->
 <script
   src="$base/widget/veridex-ada.js"
-  data-api-base="$base"
+  data-api-base="$base"$keyLineHtml
   data-position="$_position"
   defer
 ></script>
 <!-- End VeriDex ADA Accessibility Widget -->''';
   }
 
-  void _copySnippet() {
-    Clipboard.setData(ClipboardData(text: _snippet));
+  void _copySnippet(String siteKey) {
+    Clipboard.setData(ClipboardData(text: _buildSnippet(siteKey)));
     setState(() => _copied = true);
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Widget embed snippet copied to clipboard!')),
@@ -94,6 +119,9 @@ useHead({
 
   @override
   Widget build(BuildContext context) {
+    final siteKey = context.watch<AuthProvider>().user?.widgetKey ?? '';
+    final snippetText = _buildSnippet(siteKey);
+
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       child: Column(
@@ -243,7 +271,7 @@ useHead({
                           ),
                           const SizedBox(height: 10),
                           ElevatedButton.icon(
-                            onPressed: _copySnippet,
+                            onPressed: () => _copySnippet(siteKey),
                             icon: Icon(_copied ? Icons.check : Icons.copy, size: 15),
                             label: Text(_copied ? 'Copied!' : 'Copy Snippet'),
                             style: ElevatedButton.styleFrom(
@@ -271,7 +299,7 @@ useHead({
                         ),
                         const SizedBox(width: 8),
                         ElevatedButton.icon(
-                          onPressed: _copySnippet,
+                          onPressed: () => _copySnippet(siteKey),
                           icon: Icon(_copied ? Icons.check : Icons.copy, size: 15),
                           label: Text(_copied ? 'Copied!' : 'Copy Snippet'),
                           style: ElevatedButton.styleFrom(
@@ -309,9 +337,8 @@ useHead({
                   child: SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: SelectableText(
-                      _snippet,
-                      style: const TextStyle(
-                        fontFamily: 'monospace',
+                      snippetText,
+                      style: AppTheme.mono(
                         fontSize: 12,
                         color: AppTheme.textWhite,
                         height: 1.45,
@@ -379,6 +406,106 @@ useHead({
 
           // Interactive In-App Remediation Sandbox
           const RemediationPreview(),
+          const SizedBox(height: 24),
+
+          // My Connected Websites Telemetry Card
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: AppTheme.bgCard,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppTheme.border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('My Connected Websites', style: AppTheme.displaySerif(fontSize: 22)),
+                          if (siteKey.isNotEmpty)
+                            Text(
+                              'Key: $siteKey',
+                              style: AppTheme.mono(fontSize: 11, color: AppTheme.textMuted),
+                            ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: _loadingSites ? null : _loadMySites,
+                      icon: _loadingSites
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.primary),
+                            )
+                          : const Icon(Icons.refresh, color: AppTheme.textBody, size: 18),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                if (_widgetSummary == null || _widgetSummary!.sites.isEmpty)
+                  const Text(
+                    'No websites have reported telemetry with your site key yet. Embed the snippet above and open your site to verify.',
+                    style: TextStyle(color: AppTheme.textBody, fontSize: 12.5),
+                  )
+                else ...[
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 8,
+                    children: [
+                      Text('Sites: ${_widgetSummary!.totalSites}', style: AppTheme.mono(fontSize: 12, color: AppTheme.textTitle)),
+                      Text('Active (7d): ${_widgetSummary!.activeSites}', style: AppTheme.mono(fontSize: 12, color: AppTheme.success)),
+                      Text('Loads: ${_widgetSummary!.totalLoads}', style: AppTheme.mono(fontSize: 12, color: AppTheme.accent)),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  ..._widgetSummary!.sites.map((s) => Container(
+                        margin: const EdgeInsets.only(bottom: 8),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: AppTheme.bgInput,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: AppTheme.border),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(s.hostname, style: const TextStyle(color: AppTheme.textWhite, fontWeight: FontWeight.w700, fontSize: 13)),
+                                  Text('${s.totalLoads} loads · ${s.panelOpens} opens', style: const TextStyle(color: AppTheme.textMuted, fontSize: 11.5)),
+                                ],
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: (s.isBlocked ? AppTheme.error : AppTheme.success).withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                s.isBlocked ? 'BLOCKED' : 'ACTIVE',
+                                style: TextStyle(
+                                  color: s.isBlocked ? AppTheme.error : AppTheme.success,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      )),
+                ],
+              ],
+            ),
+          ),
           const SizedBox(height: 28),
 
           // Technical Architecture & Host Safety Card

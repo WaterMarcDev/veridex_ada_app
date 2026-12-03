@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../providers/auth_provider.dart';
 import '../services/settings_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/brand_header.dart';
+import 'admin_screen.dart';
 import 'history_screen.dart';
 import 'install_widget_screen.dart';
 import 'new_audit_screen.dart';
@@ -31,19 +34,21 @@ class _MainScreenState extends State<MainScreen> {
   void _onAuditStarted(String scanId) {
     setState(() {
       _selectedScanId = scanId;
-      _currentTabIndex = 2; // Navigate to Scan Results tab
+      _currentTabIndex = 2; // Scan Results tab
     });
   }
 
   void _onViewScan(String scanId) {
     setState(() {
       _selectedScanId = scanId;
-      _currentTabIndex = 2; // Navigate to Scan Results tab
+      _currentTabIndex = 2; // Scan Results tab
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    final isAdmin = context.watch<AuthProvider>().isAdmin;
+
     final List<Widget> screens = [
       OverviewScreen(
         onNavigateTab: _onSelectTab,
@@ -63,22 +68,102 @@ class _MainScreenState extends State<MainScreen> {
       InstallWidgetScreen(
         settingsService: widget.settingsService,
       ),
+      if (isAdmin) const AdminScreen(),
       SettingsScreen(
         settingsService: widget.settingsService,
       ),
     ];
 
+    final settingsIndex = screens.length - 1;
+    final activeIndex = _currentTabIndex.clamp(0, screens.length - 1);
+
+    final railDestinations = <NavigationRailDestination>[
+      const NavigationRailDestination(
+        icon: Icon(Icons.dashboard_outlined),
+        selectedIcon: Icon(Icons.dashboard),
+        label: Text('Overview'),
+      ),
+      const NavigationRailDestination(
+        icon: Icon(Icons.bolt_outlined),
+        selectedIcon: Icon(Icons.bolt),
+        label: Text('New Audit'),
+      ),
+      const NavigationRailDestination(
+        icon: Icon(Icons.bar_chart_outlined),
+        selectedIcon: Icon(Icons.bar_chart),
+        label: Text('Results'),
+      ),
+      const NavigationRailDestination(
+        icon: Icon(Icons.history_outlined),
+        selectedIcon: Icon(Icons.history),
+        label: Text('History'),
+      ),
+      const NavigationRailDestination(
+        icon: Icon(Icons.code_outlined),
+        selectedIcon: Icon(Icons.code),
+        label: Text('Widget'),
+      ),
+      if (isAdmin)
+        const NavigationRailDestination(
+          icon: Icon(Icons.admin_panel_settings_outlined),
+          selectedIcon: Icon(Icons.admin_panel_settings),
+          label: Text('Admin'),
+        ),
+      const NavigationRailDestination(
+        icon: Icon(Icons.settings_outlined),
+        selectedIcon: Icon(Icons.settings),
+        label: Text('Settings'),
+      ),
+    ];
+
+    final bottomItems = <BottomNavigationBarItem>[
+      const BottomNavigationBarItem(
+        icon: Icon(Icons.dashboard_outlined),
+        activeIcon: Icon(Icons.dashboard),
+        label: 'Overview',
+      ),
+      const BottomNavigationBarItem(
+        icon: Icon(Icons.bolt_outlined),
+        activeIcon: Icon(Icons.bolt),
+        label: 'Audit',
+      ),
+      const BottomNavigationBarItem(
+        icon: Icon(Icons.bar_chart_outlined),
+        activeIcon: Icon(Icons.bar_chart),
+        label: 'Results',
+      ),
+      const BottomNavigationBarItem(
+        icon: Icon(Icons.history_outlined),
+        activeIcon: Icon(Icons.history),
+        label: 'History',
+      ),
+      const BottomNavigationBarItem(
+        icon: Icon(Icons.code_outlined),
+        activeIcon: Icon(Icons.code),
+        label: 'Widget',
+      ),
+      if (isAdmin)
+        const BottomNavigationBarItem(
+          icon: Icon(Icons.admin_panel_settings_outlined),
+          activeIcon: Icon(Icons.admin_panel_settings),
+          label: 'Admin',
+        ),
+      const BottomNavigationBarItem(
+        icon: Icon(Icons.settings_outlined),
+        activeIcon: Icon(Icons.settings),
+        label: 'Settings',
+      ),
+    ];
+
     return LayoutBuilder(
       builder: (context, constraints) {
-        // Desktop / Tablet layout requires both wide width AND sufficient vertical height
         final isDesktop = constraints.maxWidth >= 850 && constraints.maxHeight >= 500;
 
         if (isDesktop) {
-          // Desktop / Tablet Layout with Navigation Rail
           return Scaffold(
             appBar: AppBar(
               title: BrandHeader(
-                onSettingsTap: () => _onSelectTab(5),
+                onSettingsTap: () => _onSelectTab(settingsIndex),
               ),
               bottom: PreferredSize(
                 preferredSize: const Size.fromHeight(1),
@@ -93,7 +178,7 @@ class _MainScreenState extends State<MainScreen> {
                     child: IntrinsicHeight(
                       child: NavigationRail(
                         backgroundColor: AppTheme.bgNav,
-                        selectedIndex: _currentTabIndex,
+                        selectedIndex: activeIndex,
                         onDestinationSelected: _onSelectTab,
                         labelType: constraints.maxHeight < 600
                             ? NavigationRailLabelType.selected
@@ -109,38 +194,7 @@ class _MainScreenState extends State<MainScreen> {
                         ),
                         selectedIconTheme: const IconThemeData(color: AppTheme.primary),
                         unselectedIconTheme: const IconThemeData(color: AppTheme.textMuted),
-                        destinations: const [
-                          NavigationRailDestination(
-                            icon: Icon(Icons.dashboard_outlined),
-                            selectedIcon: Icon(Icons.dashboard),
-                            label: Text('Overview'),
-                          ),
-                          NavigationRailDestination(
-                            icon: Icon(Icons.bolt_outlined),
-                            selectedIcon: Icon(Icons.bolt),
-                            label: Text('New Audit'),
-                          ),
-                          NavigationRailDestination(
-                            icon: Icon(Icons.bar_chart_outlined),
-                            selectedIcon: Icon(Icons.bar_chart),
-                            label: Text('Results'),
-                          ),
-                          NavigationRailDestination(
-                            icon: Icon(Icons.history_outlined),
-                            selectedIcon: Icon(Icons.history),
-                            label: Text('History'),
-                          ),
-                          NavigationRailDestination(
-                            icon: Icon(Icons.code_outlined),
-                            selectedIcon: Icon(Icons.code),
-                            label: Text('Widget'),
-                          ),
-                          NavigationRailDestination(
-                            icon: Icon(Icons.settings_outlined),
-                            selectedIcon: Icon(Icons.settings),
-                            label: Text('Settings'),
-                          ),
-                        ],
+                        destinations: railDestinations,
                       ),
                     ),
                   ),
@@ -151,7 +205,7 @@ class _MainScreenState extends State<MainScreen> {
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 1200),
                       child: IndexedStack(
-                        index: _currentTabIndex,
+                        index: activeIndex,
                         children: screens,
                       ),
                     ),
@@ -162,11 +216,10 @@ class _MainScreenState extends State<MainScreen> {
           );
         }
 
-        // Mobile Layout with Bottom Navigation Bar
         return Scaffold(
           appBar: AppBar(
             title: BrandHeader(
-              onSettingsTap: () => _onSelectTab(5),
+              onSettingsTap: () => _onSelectTab(settingsIndex),
             ),
             bottom: PreferredSize(
               preferredSize: const Size.fromHeight(1),
@@ -174,7 +227,7 @@ class _MainScreenState extends State<MainScreen> {
             ),
           ),
           body: IndexedStack(
-            index: _currentTabIndex,
+            index: activeIndex,
             children: screens,
           ),
           bottomNavigationBar: Container(
@@ -184,7 +237,7 @@ class _MainScreenState extends State<MainScreen> {
             child: MediaQuery.withClampedTextScaling(
               maxScaleFactor: 1.15,
               child: BottomNavigationBar(
-                currentIndex: _currentTabIndex.clamp(0, 5),
+                currentIndex: activeIndex,
                 onTap: _onSelectTab,
                 type: BottomNavigationBarType.fixed,
                 backgroundColor: AppTheme.bgNav,
@@ -193,38 +246,7 @@ class _MainScreenState extends State<MainScreen> {
                 selectedFontSize: 10,
                 unselectedFontSize: 9,
                 iconSize: 20,
-                items: const [
-                  BottomNavigationBarItem(
-                    icon: Icon(Icons.dashboard_outlined),
-                    activeIcon: Icon(Icons.dashboard),
-                    label: 'Overview',
-                  ),
-                  BottomNavigationBarItem(
-                    icon: Icon(Icons.bolt_outlined),
-                    activeIcon: Icon(Icons.bolt),
-                    label: 'Audit',
-                  ),
-                  BottomNavigationBarItem(
-                    icon: Icon(Icons.bar_chart_outlined),
-                    activeIcon: Icon(Icons.bar_chart),
-                    label: 'Results',
-                  ),
-                  BottomNavigationBarItem(
-                    icon: Icon(Icons.history_outlined),
-                    activeIcon: Icon(Icons.history),
-                    label: 'History',
-                  ),
-                  BottomNavigationBarItem(
-                    icon: Icon(Icons.code_outlined),
-                    activeIcon: Icon(Icons.code),
-                    label: 'Widget',
-                  ),
-                  BottomNavigationBarItem(
-                    icon: Icon(Icons.settings_outlined),
-                    activeIcon: Icon(Icons.settings),
-                    label: 'Settings',
-                  ),
-                ],
+                items: bottomItems,
               ),
             ),
           ),
@@ -233,4 +255,3 @@ class _MainScreenState extends State<MainScreen> {
     );
   }
 }
-

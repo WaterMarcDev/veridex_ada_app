@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'providers/auth_provider.dart';
 import 'providers/scan_provider.dart';
 import 'providers/widget_provider.dart';
+import 'screens/login_screen.dart';
 import 'screens/main_screen.dart';
 import 'services/api_service.dart';
 import 'services/settings_service.dart';
@@ -10,22 +12,21 @@ import 'theme/app_theme.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Initialize persistent settings
   final settingsService = await SettingsService.init();
-
-  // Initialize API service with configured backend URL
   final apiService = ApiService(baseUrl: settingsService.backendUrl);
-
-  // Initialize ScanProvider
+  final authProvider = AuthProvider(apiService);
   final scanProvider = ScanProvider(apiService);
 
-  // Initial fetch of health and scan history
+  await authProvider.init();
   scanProvider.checkServerHealth();
-  scanProvider.loadAllScans();
+  if (authProvider.isAuthenticated) {
+    scanProvider.loadAllScans();
+  }
 
   runApp(
     MultiProvider(
       providers: [
+        ChangeNotifierProvider.value(value: authProvider),
         ChangeNotifierProvider.value(value: scanProvider),
         ChangeNotifierProvider(create: (_) => WidgetProvider()),
       ],
@@ -41,11 +42,21 @@ class VeridexAdaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
+
     return MaterialApp(
       title: 'VeriDex ADA',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.darkTheme,
-      home: MainScreen(settingsService: settingsService),
+      home: auth.isInitializing
+          ? const Scaffold(
+              body: Center(
+                child: CircularProgressIndicator(color: AppTheme.primary),
+              ),
+            )
+          : auth.isAuthenticated
+              ? MainScreen(settingsService: settingsService)
+              : LoginScreen(settingsService: settingsService),
     );
   }
 }

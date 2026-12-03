@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../providers/auth_provider.dart';
 import '../providers/scan_provider.dart';
 import '../services/settings_service.dart';
 import '../theme/app_theme.dart';
@@ -87,11 +88,75 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
+    final user = auth.user;
+
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (user != null) ...[
+            Container(
+              padding: const EdgeInsets.all(20),
+              margin: const EdgeInsets.only(bottom: 20),
+              decoration: BoxDecoration(
+                color: AppTheme.bgCard,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppTheme.border),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(user.name, style: AppTheme.displaySerif(fontSize: 24)),
+                            Text(user.email, style: const TextStyle(color: AppTheme.textMuted, fontSize: 12.5)),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: (user.isAdmin ? AppTheme.accent : AppTheme.success).withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          user.role.toUpperCase(),
+                          style: TextStyle(
+                            color: user.isAdmin ? AppTheme.accent : AppTheme.success,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Text('Widget Site Key: ${user.widgetKey}', style: AppTheme.mono(fontSize: 11.5, color: AppTheme.textBody)),
+                  const SizedBox(height: 14),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: () async {
+                        final scanProv = context.read<ScanProvider>();
+                        await context.read<AuthProvider>().logout();
+                        scanProv.clearSessionData();
+                      },
+                      icon: const Icon(Icons.logout, size: 16, color: AppTheme.error),
+                      label: const Text('Sign Out', style: TextStyle(color: AppTheme.error)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+
           // Header
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
