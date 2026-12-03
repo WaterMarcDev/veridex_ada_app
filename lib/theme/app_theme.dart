@@ -2,21 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 /// VeriDex Solutions ADA Brand Theme
-/// Refined "Old Money" Clean Minimalistic Obsidian + Warm Alabaster Aesthetics.
+/// Rebranded Terracotta-Copper & Deep Espresso-Obsidian Minimalism.
 class AppTheme {
-  // Brand Palette (Refined Minimalistic Copper & Antique Gold)
-  static const Color primary = Color(0xFFD95D24);
-  static const Color primaryHover = Color(0xFFC44E18);
-  static const Color primaryGlow = Color(0x24D95D24);
+  // Brand Palette (Terracotta Copper & Antique Gold)
+  static const Color primary = Color(0xFFC64E27);
+  static const Color primaryHover = Color(0xFFA83B1A);
+  static const Color primaryGlow = Color(0x28C64E27);
   static const Color accent = Color(0xFFD4A359);
-  static const Color accentOrange = Color(0xFFE06D3B);
+  static const Color accentOrange = Color(0xFFD97141);
 
-  // Obsidian Minimalist Surfaces
-  static const Color bgDark = Color(0xFF0A0E17);
-  static const Color bgNav = Color(0xFF0A0E17);
-  static const Color bgCard = Color(0xFF101624);
-  static const Color bgCardHover = Color(0xFF151D2E);
-  static const Color bgInput = Color(0xFF080B13);
+  // Espresso-Obsidian Minimalist Surfaces
+  static const Color bgDark = Color(0xFF0E0A09);
+  static const Color bgNav = Color(0xFF0E0A09);
+  static const Color bgCard = Color(0xFF15100F);
+  static const Color bgCardHover = Color(0xFF1D1614);
+  static const Color bgInput = Color(0xFF0A0706);
   static const Color border = Color(0x1AF4F0E8);
   static const Color borderSubtle = Color(0x0FF4F0E8);
   static const Color borderFocus = Color(0xFFD4A359);

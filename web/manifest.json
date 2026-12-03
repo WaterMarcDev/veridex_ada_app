@@ -1,11 +1,11 @@
 {
-    "name": "veridex_ada_app",
-    "short_name": "veridex_ada_app",
+    "name": "VeriDex ADA",
+    "short_name": "VeriDex ADA",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0E0A09",
+    "theme_color": "#C64E27",
+    "description": "VeriDex ADA Accessibility Auditing & Widget Governance",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

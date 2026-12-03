@@ -29,7 +29,7 @@ class BrandHeader extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 90, maxHeight: 28),
+                      constraints: const BoxConstraints(maxWidth: 125, maxHeight: 28),
                       child: Image.asset(
                         'assets/images/veridex-logo.png',
                         height: 28,
@@ -49,10 +49,10 @@ class BrandHeader extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                       decoration: BoxDecoration(
-                        color: const Color(0x26FF6A00),
+                        color: AppTheme.accent.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(4),
                         border: Border.all(
-                          color: const Color(0x59FF6A00),
+                          color: AppTheme.accent.withValues(alpha: 0.35),
                           width: 1,
                         ),
                       ),
